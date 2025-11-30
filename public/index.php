@@ -3,82 +3,60 @@
 // Ini memberitahu server : "Hey, mulai dari sini adalah kode PHP, bukan HTML biasa!"
 
 
-//! Debugging 101: echo vs console.log
-// echo: merupakan sebuah fungsi untuk menampilkan output ke browser (bukan console)
-// Mirip res.send() di express.js, tetapi langsung tampil tanpa perlu response object
-echo "Hello from PHP MVC!";
-echo "<hr>";
-echo "<br>";
+//! Custom Debuging Function
 
-// Karena output PHP langsung jadi HTML di browser Kita bisa juga sisipkan tag HTML
-// echo "<br>";
-//  <br > adalah HTML line break
+// function: keyword untuk membuat fungsi(mirip function di js)
+// dd: singkatan dari Dump and Die (Laravel Convention)
+// Parameter $data: data apapun yang mau kita debug
+function dd($data)
+{
+    // <pre> tag : Membuat output tetap rapi (preserve formatting)
+    // tanpa <pre>,array/object akan tampil berantakan dalam 1 baris
+    echo "<pre>";
 
+    // var_dump: Tampilakan isi variabel dengan detail tipe data;
+    var_dump($data);
 
-//! SUPERGLOBALS : The $_SERVER Array
-// $_SERVER adalah array global yang otomatis tersedia di PHP
-// Ini mirip dengan req object di express, tapi bentuknya array asosiatif(key-value pairs)
-// PENTING : Setiap variable di PHP harus diawali dengan tand "$"
+    echo "</pre>";
 
-// echo "Request Method: " . $_SERVER['REQUEST_METHOD'] . "<br>";
-// $_SERVER['REQUEST_METHOD'] berisi: GET POST PUT DELETE dll
-// mirip req.method di express.js
-
-// Operator (.) untuk menggabungkan string (concatenation)
-// DI JS pakainya (+)
-//* Contoh perbandingan
-// JS: "Hello " + "World" => "Hello World"
-// PHP: "Hello " . "World" => "Hello World"
-
-// echo "Request URI: " . $_SERVER['REQUEST_URI'] . "<br>";
-// $_SERVER['REQUEST_URI'] berisi: path URL yang diminta user
-// Contoh: /about, /contact, /products?id=5 dll
-// Mirip req.url atau req.path di Express
+    // die(): STOP eksekusi PHP di titik ini
+    // Mirip dengan throw new Error() di JS tapi tanpa error message
+    // setelah die() dipanggil, semua code dibawahnya tidak akan di eksekusi
+    // Berguna untuk debugging: "freeze" di titik tertentu
+    die();
+}
 
 
-//! VAR_DUMP: console.log versi PHP
-// var_dump()  menampilkan isi variabel beserta  TIPE DATAnya
-//  Ini lebih detail daripada console.log karene PHP adalah "loosely typed"
-//  Output var_dump menunjukan
-// - Tipe data (string, integer, array, object )
-// - Panjang data (untuk string dan array)
-// - Isi data secar nusted (untuk array dan object)
-// var_dump($_SERVER);
-// Contoh output:
-// array(40) {
-//   ["REQUEST_METHOD"]=> string(3) "GET"
-//   ["REQUEST_URI"]=> string(1) "/"
-//   ...
-// }
+//! Test Data
 
+// Array di PHP pakai square brackets juga, mirip JS
+// Tapi di PHP ini adalah "Associative Array" (key-value pairs)
+// Mirip Object di JS
+$testData = [
+    // Syntax: "key" => "value"
+    //  => disebut dengan double arrow atau fat arrow
+    // Mirip colon (:) di object JS
 
-//! Cara Testingnya
-//  "php -S localhost:8000 -t public" jalankan di terminal pada folder project
-// Penjelasan:
-//  php -S : Strat built-in PHP serever (mirip dengan npm dev)
-// localhost:8000 Host dan port mirip konfigurasi di express.js
-//  - public : Document root folder (semua file di public / bisa langsung diakses browser)
-//  Setelah menjalankan kode tersebut di terminal bisa langsung buka "http://localhost:8000" di browser
+    "name" => "Budi", // String value
+    'age' => 25, // Integer value
+    'skills' => [ // Nested array
+        'PHP',
+        'JavaScript',
+        "React"
+    ]
+];
 
+// Perbandingan dengan JavaScript:
+// const testData = {
+//     name: 'Budi',
+//     age: 25,
+//     skills: ['PHP', 'JavaScript', 'React']
+// };
 
-//! Routing Basics
-
-// parse_url(): Fungsi untuk memecah url menjadi bagian-bagian
-// parameter 1: url yang mau di parse (dari $_SERVER['REQUEST_URI'])
-// parameter 2: PHP_URL_PATH (konstanta PHP untuk ambil bagian "path" saja)
-
-// Contoh:
-// URL: /about?category=tech&page=2
-// parse_url(..., PHP_URL_PATH) -> "/about (tanpa query string)
-
-// Kenapa perlu ini?
-// karena $_SERVER['REQUEST_URI'] bisa mengandung query string (?name=value)
-// Kita mau routing hanya berdasarkan path nya saja
-$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-
-// Ambil HTTP method (GET, POST, UPDATE, DELETE dll)
-// Di express ini mirip dengan req.method
-$method = $_SERVER['REQUEST_METHOD'];
+// UNCOMMENT baris di bawah untuk test dd() function:
+// dd($testData);
+// ☝️ Jika di-uncomment, browser akan "freeze" di sini
+//    dan menampilkan struktur $testData dengan detail
 
 
 //! IF ELSE Routing (Manual Routing)
